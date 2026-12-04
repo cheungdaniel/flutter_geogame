@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_geogame/bloc/caches_bloc.dart';
 import 'package:flutter_geogame/bloc/mapbox_bloc.dart';
-import 'package:flutter_geogame/bloc/team_bloc.dart';
 import 'package:flutter_geogame/dialogs/enter_code.dart';
 import 'package:flutter_geogame/dialogs/select_team.dart';
-import 'package:flutter_geogame/models/team.dart';
 import 'package:mapbox_gl/mapbox_gl.dart';
 import 'package:flutter_geogame/widgets/map.dart';
 
@@ -22,32 +21,28 @@ class MapWidget extends StatefulWidget {
 }
 
 class _MapWidgetState extends State<MapWidget> {
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   SelectTeam _selectTeam = SelectTeam();
   CodeDialog _codeDialog = CodeDialog();
   MapboxBloc _mapboxBloc = MapboxBloc();
-  Team _team = Team.fromId(TeamsIdList.all);
-  TeamBloc _teamBloc = TeamBloc();
+  CachesBloc _cachesBloc = CachesBloc();
 
-  @override
-  void initState() {
-    _teamBloc.team$.listen(_onTeamChaged);
-    super.initState();
-  }
-
-  void _onTeamChaged(Team _newTeam) {
-    this.setState(() {
-      _team = _newTeam;
-    });
-  }
-
-  @override
-  void dispose() {
-    super.dispose();
+  void _onUseFirebaseChanged(bool useFirebase) {
+    _cachesBloc.useFirebase = useFirebase;
+    setState(() {});
+    ScaffoldState scaffold = _scaffoldKey.currentState;
+    if (scaffold == null) {
+      return;
+    }
+    String message =
+        useFirebase ? '已改用 Firebase（caches）' : '已載入本地港島示範路線';
+    scaffold.showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+        key: _scaffoldKey,
         appBar: _appBar(context),
         body: Center(
           child: MapHolder(),
@@ -55,6 +50,7 @@ class _MapWidgetState extends State<MapWidget> {
   }
 
   AppBar _appBar(BuildContext context) {
+    bool useFirebase = _cachesBloc.useFirebase;
     return AppBar(
       title: RichText(
           text: TextSpan(
@@ -88,6 +84,25 @@ class _MapWidgetState extends State<MapWidget> {
           onPressed: () {
             codeDialog(context);
           },
+        ),
+        Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: <Widget>[
+            Text(
+              useFirebase ? 'Firebase' : '本地',
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+            ),
+          ],
+        ),
+        Tooltip(
+          message: useFirebase ? '而家用緊 Firebase' : '而家用緊本地港島示範路線',
+          child: Switch(
+            value: useFirebase,
+            onChanged: _onUseFirebaseChanged,
+            activeColor: Colors.greenAccent,
+            inactiveThumbColor: Colors.white,
+            inactiveTrackColor: Colors.white38,
+          ),
         ),
       ],
     );

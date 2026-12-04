@@ -17,15 +17,8 @@ class MapHolder extends StatefulWidget {
 class MapHolderState extends State<MapHolder> {
   MapHolderState();
 
-  static final CameraPosition _kInitialPosition = const CameraPosition(
-    //tilt: 45,
-    //bearing: 30,
-    target: LatLng(52.1695972, 7.5475882),
-    zoom: 16.0,
-  );
-
   MapboxMapController mapController;
-  CameraPosition _position = _kInitialPosition;
+  CameraPosition _position = kInitialCameraPosition;
   bool _compassEnabled = true;
   CameraTargetBounds _cameraTargetBounds = CameraTargetBounds.unbounded;
   MinMaxZoomPreference _minMaxZoomPreference = MinMaxZoomPreference.unbounded;
@@ -35,8 +28,7 @@ class MapHolderState extends State<MapHolder> {
   bool _tiltGesturesEnabled = true;
   bool _zoomGesturesEnabled = true;
   bool _myLocationEnabled = true;
-  MyLocationTrackingMode _myLocationTrackingMode =
-      MyLocationTrackingMode.Tracking;
+  MyLocationTrackingMode _myLocationTrackingMode = MyLocationTrackingMode.None;
   final cityBounds = LatLngBounds(
     southwest: LatLng(52.16934, 7.54718),
     northeast: LatLng(52.16935, 7.54719),
@@ -44,8 +36,8 @@ class MapHolderState extends State<MapHolder> {
 
   List<Cache> caches = new List();
 
-  MapboxOptions _mapboxOptions = MapboxOptions(_kInitialPosition,
-      MyLocationTrackingMode.Tracking, MapboxStyles.MAPBOX_STREETS);
+  MapboxOptions _mapboxOptions = MapboxOptions(kInitialCameraPosition,
+      MyLocationTrackingMode.None, MapboxStyles.MAPBOX_STREETS);
   MapboxBloc _mapboxBloc = MapboxBloc();
 
   Team _team = Team.fromId(TeamsIdList.all);
@@ -95,7 +87,7 @@ class MapHolderState extends State<MapHolder> {
   Widget build(BuildContext context) {
     final MapboxMap mapboxMap = MapboxMap(
         onMapCreated: onMapCreated,
-        initialCameraPosition: _kInitialPosition,
+        initialCameraPosition: kInitialCameraPosition,
         trackCameraPosition: true,
         compassEnabled: _compassEnabled,
         cameraTargetBounds: _cameraTargetBounds,
@@ -121,8 +113,9 @@ class MapHolderState extends State<MapHolder> {
       this.setState(() {});
       String _newText = '';
       if (mapController != null) {
+        String _source = _cachesBloc.useFirebase ? 'Firebase' : '本地';
         _newText =
-            'Team:${_team.id.toUpperCase()} pos: ${_position.target.latitude.toStringAsFixed(4)},'
+            '${_source} Team:${_team.id.toUpperCase()} pos: ${_position.target.latitude.toStringAsFixed(4)},'
             '${_position.target.longitude.toStringAsFixed(4)}';
       }
       return _newText;
@@ -197,12 +190,13 @@ class MapHolderState extends State<MapHolder> {
   }
 
   void _createMarker(int idx) {
+    LatLng geometry = LatLng(caches[idx].coordinates.latitude,
+        caches[idx].coordinates.longitude);
     CircleOptions cycleOpt;
     if (caches[idx].found) {
       TeamsIdList foundID = Team.idFromStringID(caches[idx].found_by);
       cycleOpt = new CircleOptions(
-          geometry: LatLng(caches[idx].coordinates.longitude,
-              caches[idx].coordinates.latitude),
+          geometry: geometry,
           circleRadius: 9,
           circleStrokeWidth: 3.0,
           circleStrokeColor: '#ffff00',
@@ -210,16 +204,14 @@ class MapHolderState extends State<MapHolder> {
     } else {
       if (caches[idx].is_final) {
         cycleOpt = new CircleOptions(
-            geometry: LatLng(caches[idx].coordinates.longitude,
-                caches[idx].coordinates.latitude),
+            geometry: geometry,
             circleRadius: 9,
             circleStrokeWidth: 3.0,
             circleStrokeColor: '#ffff00',
             circleColor: '#ff0fff');
       } else {
         cycleOpt = new CircleOptions(
-            geometry: LatLng(caches[idx].coordinates.longitude,
-                caches[idx].coordinates.latitude),
+            geometry: geometry,
             circleRadius: 9,
             circleStrokeWidth: 3.0,
             circleStrokeColor: '#ffffff',
