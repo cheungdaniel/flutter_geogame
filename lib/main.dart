@@ -4,6 +4,7 @@ import 'package:flutter_geogame/bloc/mapbox_bloc.dart';
 import 'package:flutter_geogame/dialogs/enter_code.dart';
 import 'package:flutter_geogame/dialogs/select_team.dart';
 import 'package:mapbox_gl/mapbox_gl.dart';
+import 'package:flutter_geogame/ui_playground_screen.dart';
 import 'package:flutter_geogame/widgets/map.dart';
 
 void main() => runApp(new MyApp());
@@ -102,6 +103,37 @@ class _MapWidgetState extends State<MapWidget> {
             activeColor: Colors.greenAccent,
             inactiveThumbColor: Colors.white,
             inactiveTrackColor: Colors.white38,
+          ),
+        ),
+        Tooltip(
+          message: '睇下版面，唔會改到地圖',
+          child: InkWell(
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (BuildContext playgroundContext) {
+                    return UiPlaygroundScreen();
+                  },
+                ),
+              );
+            },
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 6.0),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  Text(
+                    'UI 預覽',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 12.0,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ],
