@@ -1,5 +1,11 @@
 import 'package:mapbox_gl/mapbox_gl.dart';
 
+/// 香港島中環。地圖同 MapboxBloc 共用同一個初始鏡頭。
+const CameraPosition kInitialCameraPosition = CameraPosition(
+  target: LatLng(22.2819, 114.1581),
+  zoom: 14.5,
+);
+
 class MapboxOptions {
   MapboxMapController mapController;
   CameraPosition position;
@@ -12,8 +18,7 @@ class MapboxOptions {
   bool tiltGesturesEnabled = true;
   bool zoomGesturesEnabled = true;
   bool myLocationEnabled = true;
-  MyLocationTrackingMode myLocationTrackingMode =
-      MyLocationTrackingMode.Tracking;
+  MyLocationTrackingMode myLocationTrackingMode = MyLocationTrackingMode.None;
 
   MapboxOptions(this.position, this.myLocationTrackingMode, this.styleString);
 

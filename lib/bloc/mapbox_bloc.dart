@@ -4,11 +4,6 @@ import 'package:mapbox_gl/mapbox_gl.dart';
 import '../models/mapbox.dart';
 
 class MapboxBloc extends BlocBase {
-  static final CameraPosition _kInitialPosition = const CameraPosition(
-    target: LatLng(52.1695972, 7.5475882),
-    zoom: 16.0,
-  );
-
   static final MapboxBloc _mapboxBlocSingleton = new MapboxBloc._internal();
   factory MapboxBloc() {
     return _mapboxBlocSingleton;
@@ -22,12 +17,12 @@ class MapboxBloc extends BlocBase {
     _mapboxOptions.myLocationEnabled = true;
   }
 
-  MapboxOptions _mapboxOptions = MapboxOptions(_kInitialPosition,
-      MyLocationTrackingMode.Tracking, MapboxStyles.MAPBOX_STREETS);
+  MapboxOptions _mapboxOptions = MapboxOptions(kInitialCameraPosition,
+      MyLocationTrackingMode.None, MapboxStyles.MAPBOX_STREETS);
 
   final _mapboxOptions$ = BehaviorSubject<MapboxOptions>.seeded(MapboxOptions(
-      _kInitialPosition,
-      MyLocationTrackingMode.Tracking,
+      kInitialCameraPosition,
+      MyLocationTrackingMode.None,
       MapboxStyles.MAPBOX_STREETS));
 
   MapboxOptions get mapboxOptions => _mapboxOptions;
