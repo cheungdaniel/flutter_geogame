@@ -14,7 +14,7 @@
         android:icon="@mipmap/ic_launcher">
         <meta-data android:name="com.mapbox.token" android:value="@string/mapbox_access_token" />
         <activity
-            android:name=".MainActivity"
+            android:name="com.thomitzek.geogame.MainActivity"
             android:launchMode="singleTop"
             android:theme="@style/LaunchTheme"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
