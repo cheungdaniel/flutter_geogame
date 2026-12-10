@@ -1,0 +1,8 @@
+# flutter analyze treats info-level issues as fatal in this SDK.
+# The app still imports Material through package:material_ui.
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - web/**

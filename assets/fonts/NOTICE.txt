@@ -1,0 +1,5 @@
+HuntSans-Regular.ttf is a subset of WenQuanYi Micro Hei.
+Copyright © 2008-2009 WenQuanYi Board of Trustees and Qianqian Fang.
+Digitized data copyright © 2007 Google Corporation.
+Licensed under the Apache License, Version 2.0.
+http://www.apache.org/licenses/LICENSE-2.0
