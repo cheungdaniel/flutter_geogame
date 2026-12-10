@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // 視覺微調遊樂場。
 // 改呢個檔案最上面嘅常數，儲存之後 Hot Reload。
@@ -9,11 +9,11 @@ import 'package:flutter/material.dart';
 // ---------------------------------------------------------------------------
 // 成頁（預覽底同中間提示）
 // ---------------------------------------------------------------------------
-const Color kPlaygroundBackground = Color(0xFF2C4650);
+const Color kPlaygroundBackground = Color(0xFFF7E9F3);
 const Alignment kPlaygroundHintAlignment = Alignment(0.0, -0.18);
 const double kPlaygroundHintFontSize = 14.0;
 const double kPlaygroundHintHorizontalPadding = 28.0;
-const Color kPlaygroundHintColor = Color(0xE6FFFFFF);
+const Color kPlaygroundHintColor = Color(0xFF2C3142);
 
 // ---------------------------------------------------------------------------
 // 頂部浮動狀態列
@@ -56,14 +56,14 @@ const double kUnlockButtonWidth = 220.0;
 const double kUnlockButtonHeight = 52.0;
 const double kUnlockButtonRadius = 14.0;
 const double kUnlockButtonFontSize = 18.0;
-const Color kUnlockCaptionColor = Color(0xFFFFFFFF);
+const Color kUnlockCaptionColor = Color(0xFF2C3142);
 
 const double kUnlockDisabledElevation = 0.0;
 const Color kUnlockDisabledBackground = Color(0xFFB0B6BA);
 const Color kUnlockDisabledForeground = Color(0xFF5C656B);
 
 const double kUnlockEnabledElevation = 6.0;
-const Color kUnlockEnabledBackground = Color(0xFF1FA855);
+const Color kUnlockEnabledBackground = Color(0xFFE98BB4);
 const Color kUnlockEnabledForeground = Color(0xFFFFFFFF);
 
 const String kUnlockIntroText = '兩個狀態一齊擺出嚟對吓';
@@ -81,11 +81,13 @@ const double kClueFabSize = 84.0;
 const double kClueFabElevation = 8.0;
 const double kClueFabFontSize = 13.0;
 const double kClueFabInnerPadding = 10.0;
-const Color kClueFabBackground = Color(0xFF16323C);
+const Color kClueFabBackground = Color(0xFF7EB0E8);
 const Color kClueFabForeground = Color(0xFFFFFFFF);
 const String kClueFabLabel = '提示線索';
 
 class UiPlaygroundScreen extends StatelessWidget {
+  const UiPlaygroundScreen({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(

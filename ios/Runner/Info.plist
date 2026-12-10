@@ -10,8 +10,18 @@
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>CFBundleDisplayName</key>
+	<string>港島城市定向</string>
 	<key>CFBundleName</key>
 	<string>flutter_geogame</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>我哋需要你嘅位置，確認你已經行到關卡附近，先至可以回答問題。</string>
+	<key>NSCameraUsageDescription</key>
+	<string>攝影師崗位需要用相機影相同拍片，記錄每一站。</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>拍片嗰陣需要咪高峰，記錄現場聲音。</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>攝影師可以喺相簿揀返已經影低嘅相或者片。</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

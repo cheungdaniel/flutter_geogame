@@ -1,150 +1,121 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_geogame/bloc/caches_bloc.dart';
-import 'package:flutter_geogame/bloc/mapbox_bloc.dart';
-import 'package:flutter_geogame/dialogs/enter_code.dart';
-import 'package:flutter_geogame/dialogs/select_team.dart';
-import 'package:mapbox_gl/mapbox_gl.dart';
-import 'package:flutter_geogame/ui_playground_screen.dart';
-import 'package:flutter_geogame/widgets/map.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_geogame/game/tram_line.dart';
+import 'package:flutter_geogame/screens/board_screen.dart';
+import 'package:flutter_geogame/screens/captain_screen.dart';
+import 'package:flutter_geogame/screens/dice_screen.dart';
+import 'package:flutter_geogame/screens/gps_map_screen.dart';
+import 'package:flutter_geogame/screens/intro_screen.dart';
+import 'package:flutter_geogame/screens/register_screen.dart';
+import 'package:flutter_geogame/screens/roles_screen.dart';
+import 'package:flutter_geogame/screens/route_screen.dart';
+import 'package:flutter_geogame/screens/start_screen.dart';
+import 'package:flutter_geogame/screens/stop_screen.dart';
+import 'package:flutter_geogame/screens/team_draw_screen.dart';
+import 'package:flutter_geogame/state/play_controller.dart';
+import 'package:flutter_geogame/state/play_scope.dart';
+import 'package:flutter_geogame/theme/hunt_style.dart';
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 
-void main() => runApp(new MyApp());
-
-class MyApp extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(home: MapWidget(), debugShowCheckedModeBanner: false);
-  }
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(const CityHuntApp());
 }
 
-class MapWidget extends StatefulWidget {
+class CityHuntApp extends StatefulWidget {
+  const CityHuntApp({super.key});
+
   @override
-  _MapWidgetState createState() => _MapWidgetState();
+  State<CityHuntApp> createState() => _CityHuntAppState();
 }
 
-class _MapWidgetState extends State<MapWidget> {
-  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-  SelectTeam _selectTeam = SelectTeam();
-  CodeDialog _codeDialog = CodeDialog();
-  MapboxBloc _mapboxBloc = MapboxBloc();
-  CachesBloc _cachesBloc = CachesBloc();
+class _CityHuntAppState extends State<CityHuntApp> {
+  late final PlayController _play = PlayController();
 
-  void _onUseFirebaseChanged(bool useFirebase) {
-    _cachesBloc.useFirebase = useFirebase;
-    setState(() {});
-    ScaffoldState scaffold = _scaffoldKey.currentState;
-    if (scaffold == null) {
-      return;
-    }
-    String message =
-        useFirebase ? '已改用 Firebase（caches）' : '已載入本地港島示範路線';
-    scaffold.showSnackBar(SnackBar(content: Text(message)));
+  @override
+  void initState() {
+    super.initState();
+    _play.load();
+  }
+
+  @override
+  void dispose() {
+    _play.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-        key: _scaffoldKey,
-        appBar: _appBar(context),
-        body: Center(
-          child: MapHolder(),
-        ));
-  }
-
-  AppBar _appBar(BuildContext context) {
-    bool useFirebase = _cachesBloc.useFirebase;
-    return AppBar(
-      title: RichText(
-          text: TextSpan(
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-              children: <TextSpan>[
-            TextSpan(text: 'GEO', style: TextStyle(color: Colors.greenAccent)),
-            TextSpan(
-              text: 'GAME',
-            )
-          ])),
-      actions: <Widget>[
-        IconButton(
-          icon: Icon(Icons.gps_fixed), // explore
-          onPressed: () {
-            if (_mapboxBloc.mapboxOptions.myLocationTrackingMode ==
-                MyLocationTrackingMode.Tracking) {
-              _mapboxBloc.myTrackingMode = MyLocationTrackingMode.TrackingGPS;
-            } else {
-              _mapboxBloc.myTrackingMode = MyLocationTrackingMode.Tracking;
-            }
-          },
+    return PlayScope(
+      controller: _play,
+      child: MaterialApp(
+        title: '港島城市定向',
+        debugShowCheckedModeBanner: false,
+        locale: const Locale.fromSubtags(
+            languageCode: 'zh', scriptCode: 'Hant', countryCode: 'HK'),
+        supportedLocales: const <Locale>[
+          Locale.fromSubtags(
+              languageCode: 'zh', scriptCode: 'Hant', countryCode: 'HK'),
+          Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
+          Locale('zh'),
+        ],
+        localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        theme: ThemeData(
+          useMaterial3: true,
+          colorScheme: ColorScheme.fromSeed(seedColor: HuntStyle.pink),
+          scaffoldBackgroundColor: HuntStyle.mist,
+          fontFamily: 'HuntSans',
         ),
-        IconButton(
-          icon: Icon(Icons.group_add),
-          onPressed: () {
-            selectTeamDialog(context);
-          },
-        ),
-        IconButton(
-          icon: Icon(Icons.vpn_key),
-          onPressed: () {
-            codeDialog(context);
-          },
-        ),
-        Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            Text(
-              useFirebase ? 'Firebase' : '本地',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-            ),
-          ],
-        ),
-        Tooltip(
-          message: useFirebase ? '而家用緊 Firebase' : '而家用緊本地港島示範路線',
-          child: Switch(
-            value: useFirebase,
-            onChanged: _onUseFirebaseChanged,
-            activeColor: Colors.greenAccent,
-            inactiveThumbColor: Colors.white,
-            inactiveTrackColor: Colors.white38,
-          ),
-        ),
-        Tooltip(
-          message: '睇下版面，唔會改到地圖',
-          child: InkWell(
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (BuildContext playgroundContext) {
-                    return UiPlaygroundScreen();
-                  },
-                ),
-              );
-            },
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 6.0),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  Text(
-                    'UI 預覽',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 12.0,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ],
+        initialRoute: '/',
+        routes: <String, WidgetBuilder>{
+          '/': (_) => const StartScreen(),
+          '/register': (_) => const RegisterScreen(),
+          '/team': (_) => const TeamDrawScreen(),
+          '/captain': (_) => const CaptainScreen(),
+          '/roles': (_) => const RolesScreen(),
+          '/intro': (_) => const IntroScreen(),
+          '/route': (_) => const RouteScreen(),
+          '/map': (_) => const GpsMapScreen(),
+          '/board': (_) => const BoardScreen(),
+          '/present': (_) => const PresentScreen(),
+          '/final': (_) => const FinalScreen(),
+        },
+        onGenerateRoute: (settings) {
+          final name = settings.name;
+          if (name == '/stop') {
+            return MaterialPageRoute<void>(
+              settings: settings,
+              builder: (_) => StopScreen(order: settings.arguments as int),
+            );
+          }
+          if (name == '/dice') {
+            return MaterialPageRoute<void>(
+              settings: settings,
+              builder: (_) => DiceScreen(fromOrder: settings.arguments as int),
+            );
+          }
+          if (name == '/pick') {
+            return MaterialPageRoute<void>(
+              settings: settings,
+              builder: (_) =>
+                  PickScreen(landing: settings.arguments as DiceLanding),
+            );
+          }
+          if (name == '/tram') {
+            return MaterialPageRoute<void>(
+              settings: settings,
+              builder: (_) => TramScreen(fromOrder: settings.arguments as int),
+            );
+          }
+          return null;
+        },
+      ),
     );
-  }
-
-  Future<void> codeDialog(BuildContext context) async {
-    _codeDialog.show(context);
-  }
-
-  Future<void> selectTeamDialog(BuildContext context) async {
-    _selectTeam.selectTeamDialog(context);
   }
 }
