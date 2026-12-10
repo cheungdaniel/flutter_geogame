@@ -1,0 +1,6 @@
+{
+  "name": "flutter_geogame",
+  "baseInstall": "[ ! -d '/agent/repos/flutter_geogame' ] || cd '/agent/repos/flutter_geogame' || exit $?\nbash .cursor/base-install.sh",
+  "install": "[ ! -d '/agent/repos/flutter_geogame' ] || cd '/agent/repos/flutter_geogame' || exit $?\nbash .cursor/install.sh",
+  "start": "[ ! -d '/agent/repos/flutter_geogame' ] || cd '/agent/repos/flutter_geogame' || exit $?\nbash .cursor/start.sh"
+}
