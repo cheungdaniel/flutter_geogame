@@ -1,14 +1,12 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_geogame/config/hunt_config.dart';
-import 'package:flutter_geogame/l10n/hunt_copy.dart';
 import 'package:flutter_geogame/models/hunt_team.dart';
-import 'package:flutter_geogame/state/hunt_scope.dart';
+import 'package:flutter_geogame/state/play_scope.dart';
 import 'package:flutter_geogame/theme/hunt_style.dart';
-import 'package:flutter_geogame/widgets/glass_card.dart';
 import 'package:flutter_geogame/widgets/hunt_buttons.dart';
 import 'package:flutter_geogame/widgets/pastel_scaffold.dart';
+import 'package:flutter_geogame/widgets/phone_bits.dart';
 
 class TeamDrawScreen extends StatefulWidget {
   const TeamDrawScreen({super.key});
@@ -19,7 +17,7 @@ class TeamDrawScreen extends StatefulWidget {
 
 class _TeamDrawScreenState extends State<TeamDrawScreen> {
   Timer? _timer;
-  int? _spinningOn;
+  int? _highlight;
   bool _spinning = false;
   bool _fromDraw = false;
 
@@ -33,130 +31,103 @@ class _TeamDrawScreenState extends State<TeamDrawScreen> {
     if (_spinning) {
       return;
     }
-    final hunt = HuntScope.of(context);
-    final landed = hunt.rollTeamNumber();
+    final play = PlayScope.of(context);
+    final landed = play.rollTeam();
     var step = 0;
     setState(() => _spinning = true);
-    _timer?.cancel();
     _timer = Timer.periodic(const Duration(milliseconds: 90), (timer) {
       step += 1;
       if (!mounted) {
         timer.cancel();
         return;
       }
-      if (step >= 16) {
+      if (step >= 14) {
         timer.cancel();
         setState(() {
           _spinning = false;
-          _spinningOn = landed;
+          _highlight = landed;
           _fromDraw = true;
         });
-        hunt.joinTeam(landed);
+        play.joinTeam(landed);
         return;
       }
-      setState(() => _spinningOn = (step % kTeamCount) + 1);
+      setState(() => _highlight = (step % 6) + 1);
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final hunt = HuntScope.of(context);
-    final teams = HuntTeam.all();
-    final selected = _spinning ? _spinningOn : hunt.session.teamNumber;
-    final chosen = HuntTeam.byNumber(hunt.session.teamNumber);
-
+    final play = PlayScope.of(context);
+    final selected = _spinning ? _highlight : play.session.teamNumber;
+    final chosen = HuntTeam.byNumber(play.session.teamNumber);
     return PastelScaffold(
-      title: HuntCopy.teamTitle,
+      title: '加入隊伍',
       body: ListView(
         padding: HuntStyle.pagePadding,
         children: <Widget>[
-          Text(HuntCopy.teamIntro(kTeamCount), style: HuntStyle.body),
-          const SizedBox(height: 16),
+          const Text('今次有 6 隊。可以自己揀，或者抽籤。', style: HuntStyle.body),
+          const SizedBox(height: 12),
           GridView.count(
             crossAxisCount: 2,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-            childAspectRatio: 1.7,
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 10,
+            childAspectRatio: 1.8,
             children: <Widget>[
-              for (final team in teams)
-                _TeamChip(
-                  team: team,
-                  selected: selected == team.number,
-                  onTap: _spinning
-                      ? null
-                      : () {
-                          setState(() {
-                            _spinningOn = team.number;
-                            _fromDraw = false;
-                          });
-                          hunt.joinTeam(team.number);
-                        },
+              for (final team in HuntTeam.all())
+                Material(
+                  color: team.color,
+                  borderRadius: BorderRadius.circular(20),
+                  child: InkWell(
+                    onTap: _spinning
+                        ? null
+                        : () {
+                            setState(() {
+                              _highlight = team.number;
+                              _fromDraw = false;
+                            });
+                            play.joinTeam(team.number);
+                          },
+                    borderRadius: BorderRadius.circular(20),
+                    child: Container(
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: selected == team.number
+                              ? HuntStyle.ink
+                              : Colors.transparent,
+                          width: 3,
+                        ),
+                      ),
+                      child: Text(team.name, style: HuntStyle.headline),
+                    ),
+                  ),
                 ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           HuntSecondaryButton(
-            label: _spinning ? HuntCopy.drawing : HuntCopy.draw,
-            onPressed: _spinning ? null : _draw,
-          ),
+              label: _spinning ? '抽緊…' : '抽籤',
+              onPressed: _spinning ? null : _draw),
           if (chosen != null && !_spinning) ...<Widget>[
-            const SizedBox(height: 16),
-            GlassCard(
+            const SizedBox(height: 12),
+            SoftCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text(_fromDraw ? HuntCopy.drawResult : HuntCopy.yourTeam,
-                      style: HuntStyle.caption),
-                  const SizedBox(height: 4),
+                  Text(_fromDraw ? '抽籤結果' : '你嘅隊伍', style: HuntStyle.caption),
                   Text(chosen.name, style: HuntStyle.headline),
                 ],
               ),
             ),
-            const SizedBox(height: 16),
             HuntPrimaryButton(
-              label: HuntCopy.confirmTeam,
+              label: '確認隊伍',
               onPressed: () => Navigator.pushNamed(context, '/captain'),
             ),
           ],
         ],
-      ),
-    );
-  }
-}
-
-class _TeamChip extends StatelessWidget {
-  const _TeamChip({
-    required this.team,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final HuntTeam team;
-  final bool selected;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: team.color,
-      borderRadius: BorderRadius.circular(22),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(22),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(
-              color: selected ? HuntStyle.ink : Colors.white,
-              width: selected ? 3 : 1,
-            ),
-          ),
-          alignment: Alignment.center,
-          child: Text(team.name, style: HuntStyle.headline),
-        ),
       ),
     );
   }

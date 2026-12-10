@@ -1,16 +1,18 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_geogame/l10n/hunt_copy.dart';
+import 'package:flutter_geogame/game/tram_line.dart';
+import 'package:flutter_geogame/screens/board_screen.dart';
 import 'package:flutter_geogame/screens/captain_screen.dart';
-import 'package:flutter_geogame/screens/hunt_screen.dart';
+import 'package:flutter_geogame/screens/dice_screen.dart';
+import 'package:flutter_geogame/screens/gps_map_screen.dart';
+import 'package:flutter_geogame/screens/intro_screen.dart';
 import 'package:flutter_geogame/screens/register_screen.dart';
-import 'package:flutter_geogame/screens/results_screen.dart';
 import 'package:flutter_geogame/screens/roles_screen.dart';
+import 'package:flutter_geogame/screens/route_screen.dart';
 import 'package:flutter_geogame/screens/start_screen.dart';
+import 'package:flutter_geogame/screens/stop_screen.dart';
 import 'package:flutter_geogame/screens/team_draw_screen.dart';
-import 'package:flutter_geogame/services/route_repository.dart';
-import 'package:flutter_geogame/services/session_store.dart';
-import 'package:flutter_geogame/state/hunt_controller.dart';
-import 'package:flutter_geogame/state/hunt_scope.dart';
+import 'package:flutter_geogame/state/play_controller.dart';
+import 'package:flutter_geogame/state/play_scope.dart';
 import 'package:flutter_geogame/theme/hunt_style.dart';
 import 'package:cupertino_ui/cupertino_ui.dart'
     show GlobalCupertinoLocalizations;
@@ -30,26 +32,26 @@ class CityHuntApp extends StatefulWidget {
 }
 
 class _CityHuntAppState extends State<CityHuntApp> {
-  late final HuntController _hunt = HuntController(store: PrefsSessionStore());
+  late final PlayController _play = PlayController();
 
   @override
   void initState() {
     super.initState();
-    _hunt.bootstrap(const RouteRepository().load);
+    _play.load();
   }
 
   @override
   void dispose() {
-    _hunt.dispose();
+    _play.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return HuntScope(
-      controller: _hunt,
+    return PlayScope(
+      controller: _play,
       child: MaterialApp(
-        title: HuntCopy.appTitle,
+        title: '港島城市定向',
         debugShowCheckedModeBanner: false,
         locale: const Locale.fromSubtags(
             languageCode: 'zh', scriptCode: 'Hant', countryCode: 'HK'),
@@ -77,8 +79,41 @@ class _CityHuntAppState extends State<CityHuntApp> {
           '/team': (_) => const TeamDrawScreen(),
           '/captain': (_) => const CaptainScreen(),
           '/roles': (_) => const RolesScreen(),
-          '/hunt': (_) => const HuntScreen(),
-          '/results': (_) => const ResultsScreen(),
+          '/intro': (_) => const IntroScreen(),
+          '/route': (_) => const RouteScreen(),
+          '/map': (_) => const GpsMapScreen(),
+          '/board': (_) => const BoardScreen(),
+          '/present': (_) => const PresentScreen(),
+          '/final': (_) => const FinalScreen(),
+        },
+        onGenerateRoute: (settings) {
+          final name = settings.name;
+          if (name == '/stop') {
+            return MaterialPageRoute<void>(
+              settings: settings,
+              builder: (_) => StopScreen(order: settings.arguments as int),
+            );
+          }
+          if (name == '/dice') {
+            return MaterialPageRoute<void>(
+              settings: settings,
+              builder: (_) => DiceScreen(fromOrder: settings.arguments as int),
+            );
+          }
+          if (name == '/pick') {
+            return MaterialPageRoute<void>(
+              settings: settings,
+              builder: (_) =>
+                  PickScreen(landing: settings.arguments as DiceLanding),
+            );
+          }
+          if (name == '/tram') {
+            return MaterialPageRoute<void>(
+              settings: settings,
+              builder: (_) => TramScreen(fromOrder: settings.arguments as int),
+            );
+          }
+          return null;
         },
       ),
     );

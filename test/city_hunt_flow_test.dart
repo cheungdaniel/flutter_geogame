@@ -1,158 +1,99 @@
-import 'dart:io';
 import 'dart:math';
+import 'dart:typed_data';
 
-import 'package:flutter_geogame/config/hunt_config.dart';
-import 'package:flutter_geogame/models/game_session.dart';
-import 'package:flutter_geogame/models/hunt_role.dart';
-import 'package:flutter_geogame/models/hunt_team.dart';
-import 'package:flutter_geogame/services/answer_check.dart';
-import 'package:flutter_geogame/services/distance_utils.dart';
-import 'package:flutter_geogame/services/route_repository.dart';
-import 'package:flutter_geogame/services/session_store.dart';
-import 'package:flutter_geogame/state/hunt_controller.dart';
+import 'package:flutter_geogame/game/tram_line.dart';
+import 'package:flutter_geogame/state/play_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  test('haversine matches the street-market to stone-slab gap', () {
-    expect(
-        distanceMeters(
-            lat1: 22.283828,
-            lon1: 114.155419,
-            lat2: 22.283828,
-            lon2: 114.155419),
-        0);
-    final meters = distanceMeters(
-      lat1: 22.283828,
-      lon1: 114.155419,
-      lat2: 22.282881,
-      lon2: 114.155341,
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('ten tram stops run west to east in game order', () {
+    expect(kTramStops.length, 10);
+    expect(kTramStops.map((stop) => stop.name).toList(), <String>[
+      '港澳碼頭',
+      '上環（西港城）總站',
+      '禧利街',
+      '機利文街',
+      '租庇利街',
+      '砵甸乍街',
+      '畢打街',
+      '雪廠街',
+      '銀行街',
+      '美利道',
+    ]);
+    for (final stop in kTramStops) {
+      expect(stop.latitude, inInclusiveRange(22.27, 22.29));
+      expect(stop.longitude, inInclusiveRange(114.14, 114.17));
+    }
+  });
+
+  test('dice steps follow stop order, not the prototype label', () {
+    expect(stepsBetween(5, 8), 3);
+    expect(stepsBetween(6, 8), 2);
+    final fromJubilee = landFromDice(5, 2);
+    expect(fromJubilee.landOrder, 7);
+    expect(fromJubilee.choiceOrders, <int>[7, 8]);
+    final toEnd = landFromDice(9, 6);
+    expect(toEnd.landOrder, 10);
+    expect(toEnd.choiceOrders, <int>[10]);
+  });
+
+  test('credits rise at a secret stop and 20 is only the raised film score',
+      () {
+    expect(missionCredit(MissionKind.photo, raised: false), 5);
+    expect(missionCredit(MissionKind.research, raised: false), 10);
+    expect(missionCredit(MissionKind.prNotes, raised: false), 5);
+    expect(missionCredit(MissionKind.prFilm, raised: false), 15);
+    expect(missionCredit(MissionKind.photo, raised: true), 10);
+    expect(missionCredit(MissionKind.research, raised: true), 15);
+    expect(missionCredit(MissionKind.prFilm, raised: true), 20);
+    const cancelled = StopScore(
+      photo: true,
+      research: true,
+      prNotes: false,
+      prFilm: true,
+      raised: true,
+      cancelled: true,
     );
-    expect(meters, closeTo(105.6, 1));
-    expect(isWithinUnlockRadius(35.4, 35), isTrue);
-    expect(isWithinUnlockRadius(35.6, 35), isFalse);
+    expect(cancelled.points, 0);
   });
 
-  test('answers keep Chinese literal and ignore ASCII case', () {
-    expect(answersMatch('中環街市', ' 中環街市 '), isTrue);
-    expect(answersMatch('藍4', '藍4'), isTrue);
-    expect(answersMatch('藍4', '蓝4'), isFalse);
-    expect(answersMatch('藍4', '藍４'), isFalse);
-    expect(answersMatch('Peak', 'peak'), isTrue);
-  });
-
-  test('city hunt route is the five-stage island walk', () {
-    final route = parseRoute(
-        File('assets/routes/hk_island_city_hunt_demo.json').readAsStringSync());
-    expect(route.stages.map((stage) => stage.title).toList(), <String>[
-      '中環街市',
-      '石板街',
-      '大館',
-      '灣仔藍屋',
-      '維園女皇銅像',
-    ]);
-    expect(route.stages.map((stage) => stage.passcode).toList(), <String>[
-      '中環街市',
-      '石板街',
-      '大館',
-      '藍4',
-      '維多利亞',
-    ]);
+  test('leaderboard stays shut until 12:45 unless the tester previews it', () {
+    expect(leaderboardOpen(DateTime(2026, 12, 10, 12, 44), preview: false),
+        isFalse);
+    expect(leaderboardOpen(DateTime(2026, 12, 10, 12, 45), preview: false),
+        isTrue);
     expect(
-        route.stages.every((stage) => stage.unlockRadiusMeters == 35), isTrue);
-    expect(route.totalPoints, 1000);
-    expect(route.stages.last.isFinal, isTrue);
-    for (final stage in route.stages) {
-      expect(stage.latitude, inInclusiveRange(22.27, 22.29));
-      expect(stage.longitude, inInclusiveRange(114.15, 114.20));
-    }
+        leaderboardOpen(DateTime(2026, 12, 10, 9, 0), preview: true), isTrue);
+    final board = buildBoard(5, 80);
+    expect(board.first.team, 5);
+    expect(board.first.score, 80);
+    expect(board.first.example, isFalse);
   });
 
-  test('team count is the single knob and roles are not a numbered rank', () {
-    expect(kTeamCount, 6);
-    expect(HuntTeam.all().length, kTeamCount);
-    expect(HuntTeam.all().map((team) => team.name).toList(), <String>[
-      '第一隊',
-      '第二隊',
-      '第三隊',
-      '第四隊',
-      '第五隊',
-      '第六隊',
-    ]);
-    expect(HuntRole.values.length, 5);
-    expect(HuntRole.values.first, isNot(0));
-  });
+  test('a team can unlock a stop, score, and keep it after reload', () async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final play = PlayController(random: Random(2));
+    await play.setProfile('陳小明', '香港中學');
+    await play.joinTeam(5);
+    await play.setRole('photo');
+    await play.addGroupPhoto(5, Uint8List(0));
+    expect(play.session.work(5).groupPhoto, isTrue);
+    expect(play.session.work(5).raised, isFalse);
+    await play.addMissionPhoto(5, Uint8List(0));
+    await play.completeStop(5);
+    await play.completeStop(6);
+    await play.addGroupPhoto(8, Uint8List(0));
+    expect(play.session.secretReleased, isTrue);
+    expect(play.session.work(8).raised, isTrue);
+    expect(play.session.missionScore, 5);
 
-  test('preview flow registers, draws a team and role, then scores 1000',
-      () async {
-    final route = parseRoute(
-        File('assets/routes/hk_island_city_hunt_demo.json').readAsStringSync());
-    final store = MemorySessionStore();
-    final hunt = HuntController(store: store, random: Random(7), route: route);
-    await hunt.setProfile(name: '陳小明', school: '香港中學');
-    final team = hunt.rollTeamNumber();
-    await hunt.joinTeam(team);
-    expect(team, inInclusiveRange(1, kTeamCount));
-    await hunt.chooseCaptain(false);
-    final role = hunt.rollRole();
-    expect(role, isNot(HuntRole.leader));
-    await hunt.assignRole(role);
-    await hunt.setPreview(true);
-    await hunt.startHunt();
-    expect(hunt.canUnlock, isTrue);
-
-    for (final stage in route.stages) {
-      expect(await hunt.submitAnswer('唔係'), AnswerOutcome.wrong);
-      final outcome = await hunt.submitAnswer(' ${stage.passcode} ');
-      expect(outcome,
-          stage.isFinal ? AnswerOutcome.finished : AnswerOutcome.advanced);
-    }
-
-    expect(hunt.session.score, 1000);
-    expect(hunt.session.isFinished, isTrue);
-    expect(hunt.currentStage, isNull);
-    final restored = await store.load();
-    expect(restored?.playerName, '陳小明');
-    expect(restored?.score, 1000);
-    expect(restored?.role, role);
-  });
-
-  test('gps unlock waits for three accurate samples inside the radius',
-      () async {
-    final route = parseRoute(
-        File('assets/routes/hk_island_city_hunt_demo.json').readAsStringSync());
-    final hunt = HuntController(store: MemorySessionStore(), route: route);
-    await hunt.setProfile(name: '陳小明', school: '香港中學');
-    await hunt.joinTeam(1);
-    await hunt.chooseCaptain(true);
-    await hunt.startHunt();
-    final stage = hunt.currentStage!;
-
-    hunt.onLocation(
-        latitude: stage.latitude,
-        longitude: stage.longitude,
-        accuracyMeters: 80);
-    expect(hunt.locationLock, LocationLock.inaccurate);
-    expect(hunt.canUnlock, isFalse);
-    expect(await hunt.submitAnswer(stage.passcode), AnswerOutcome.locked);
-
-    hunt.onLocation(latitude: 22.20, longitude: 114.10, accuracyMeters: 8);
-    expect(hunt.locationLock, LocationLock.tooFar);
-    expect(hunt.distanceMeters!, greaterThan(35));
-
-    for (var i = 0; i < kUnlockStableSamples - 1; i++) {
-      hunt.onLocation(
-          latitude: stage.latitude,
-          longitude: stage.longitude,
-          accuracyMeters: 8);
-      expect(hunt.canUnlock, isFalse);
-    }
-    hunt.onLocation(
-        latitude: stage.latitude,
-        longitude: stage.longitude,
-        accuracyMeters: 8);
-    expect(hunt.locationLock, LocationLock.ready);
-    expect(await hunt.submitAnswer(stage.passcode), AnswerOutcome.advanced);
-    expect(hunt.session.score, stage.points);
-    expect(hunt.currentStage?.id, 'hk02');
+    final again = PlayController();
+    await again.load();
+    expect(again.session.playerName, '陳小明');
+    expect(again.session.completedOrders, <int>[5, 6]);
+    expect(again.session.work(8).raised, isTrue);
   });
 }

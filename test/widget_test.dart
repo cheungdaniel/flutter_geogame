@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_geogame/l10n/hunt_copy.dart';
 import 'package:flutter_geogame/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -12,15 +11,14 @@ void main() {
     await tester.pumpWidget(const CityHuntApp());
     await tester.pumpAndSettle();
 
-    expect(find.text(HuntCopy.organiserName), findsOneWidget);
-    expect(find.text(HuntCopy.appTitle), findsOneWidget);
-    expect(find.text(HuntCopy.start), findsOneWidget);
-    expect(find.text(HuntCopy.routeLine), findsOneWidget);
+    expect(find.text('基督教勵行會安泰服務中心'), findsOneWidget);
+    expect(find.text('港島城市定向'), findsOneWidget);
+    expect(find.text('開始'), findsOneWidget);
 
-    await tester.tap(find.text(HuntCopy.start));
+    await tester.tap(find.text('開始'));
     await tester.pumpAndSettle();
-    expect(find.text(HuntCopy.registerTitle), findsOneWidget);
-    expect(find.text(HuntCopy.nameLabel), findsOneWidget);
-    expect(find.text(HuntCopy.schoolLabel), findsOneWidget);
+    expect(find.text('註冊'), findsOneWidget);
+    expect(find.text('姓名'), findsOneWidget);
+    expect(find.text('學校'), findsOneWidget);
   });
 }

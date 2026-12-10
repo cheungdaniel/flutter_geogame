@@ -15,7 +15,7 @@ class HuntStyle {
   static const Color danger = Color(0xFFB4234A);
 
   static const double radius = 28;
-  static const double pageMaxWidth = 480;
+  static const double pageMaxWidth = 390;
   static const EdgeInsets pagePadding = EdgeInsets.fromLTRB(20, 8, 20, 24);
   static const EdgeInsets buttonPadding =
       EdgeInsets.symmetric(horizontal: 24, vertical: 16);
@@ -36,7 +36,7 @@ class HuntStyle {
   static const LinearGradient cta = LinearGradient(
     begin: Alignment.centerLeft,
     end: Alignment.centerRight,
-    colors: <Color>[Color(0xFFE98BB4), Color(0xFF7EB0E8)],
+    colors: <Color>[Color(0xFFF58FB8), Color(0xFF9A8CF0), Color(0xFF7FB2F5)],
   );
 
   static const TextStyle title = TextStyle(
