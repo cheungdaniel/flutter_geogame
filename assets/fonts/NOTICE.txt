@@ -1,5 +1,13 @@
-HuntSans-Regular.ttf is a subset of WenQuanYi Micro Hei.
+HuntSans-Regular.ttf is a Latin subset of WenQuanYi Micro Hei.
+The original file also contained CJK outlines. Those outlines are no longer
+mapped, because Flutter drew several of them as empty boxes.
 Copyright © 2008-2009 WenQuanYi Board of Trustees and Qianqian Fang.
 Digitized data copyright © 2007 Google Corporation.
+Licensed under the Apache License, Version 2.0.
+http://www.apache.org/licenses/LICENSE-2.0
+
+HuntFallback-Regular.ttf is Droid Sans Fallback.
+It draws the Traditional Chinese labels.
+Copyright © 2006-2008 The Android Open Source Project.
 Licensed under the Apache License, Version 2.0.
 http://www.apache.org/licenses/LICENSE-2.0

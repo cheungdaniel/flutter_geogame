@@ -39,8 +39,8 @@ class HuntStyle {
     colors: <Color>[Color(0xFFF58FB8), Color(0xFF9A8CF0), Color(0xFF7FB2F5)],
   );
 
-  /// Loaded in tests from a system CJK font. On a phone, missing
-  /// families are skipped and the platform font draws Chinese.
+  /// Bundled Droid Sans Fallback. HuntSans no longer maps CJK outlines,
+  /// because several of those outlines painted as empty boxes.
   static const List<String> fontFallback = <String>['HuntFallback'];
 
   static const TextStyle title = TextStyle(

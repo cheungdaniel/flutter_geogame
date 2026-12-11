@@ -80,7 +80,7 @@ class LockBox extends StatelessWidget {
     return SoftCard(
       child: Row(
         children: <Widget>[
-          const Text('🔒', style: TextStyle(fontSize: 28)),
+          const Icon(Icons.lock_outline, color: HuntStyle.ink, size: 28),
           const SizedBox(width: 10),
           Expanded(
             child: Column(

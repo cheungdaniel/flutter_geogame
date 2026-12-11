@@ -81,6 +81,7 @@ class _StopScreenState extends State<StopScreen> {
     final groupBytes = play.photos.get('group-${stop.order}');
     return PastelScaffold(
       title: stop.name,
+      showBack: true,
       body: ListView(
         padding: HuntStyle.pagePadding,
         children: <Widget>[

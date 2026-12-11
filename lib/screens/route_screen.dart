@@ -107,7 +107,7 @@ class _StopMark extends StatelessWidget {
     final label = switch (status) {
       PhotoCheck.pending => '等候',
       PhotoCheck.rejected => '再影',
-      PhotoCheck.none || PhotoCheck.correct => '🔒',
+      PhotoCheck.none || PhotoCheck.correct => '未',
     };
     return Text(label, style: HuntStyle.caption);
   }

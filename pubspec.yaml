@@ -35,3 +35,6 @@ flutter:
     - family: HuntSans
       fonts:
         - asset: assets/fonts/HuntSans-Regular.ttf
+    - family: HuntFallback
+      fonts:
+        - asset: assets/fonts/HuntFallback-Regular.ttf

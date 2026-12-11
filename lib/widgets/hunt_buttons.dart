@@ -43,7 +43,9 @@ class HuntPrimaryButton extends StatelessWidget {
                 style: TextStyle(
                   color: enabled ? Colors.white : HuntStyle.disabledInk,
                   fontSize: 18,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w500,
+                  fontFamily: 'HuntSans',
+                  fontFamilyFallback: HuntStyle.fontFallback,
                 ),
               ),
             ),
@@ -96,9 +98,21 @@ class HuntSecondaryButton extends StatelessWidget {
           side: const BorderSide(color: Color(0xFFFFFFFF)),
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
-          textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+          textStyle: const TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w500,
+            fontFamily: 'HuntSans',
+            fontFamilyFallback: HuntStyle.fontFallback,
+          ),
         ),
-        child: Text(label),
+        child: Text(
+          label,
+          style: const TextStyle(
+            fontFamily: 'HuntSans',
+            fontFamilyFallback: HuntStyle.fontFallback,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
       ),
     );
   }

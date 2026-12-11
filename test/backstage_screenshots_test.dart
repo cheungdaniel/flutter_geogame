@@ -31,6 +31,7 @@ void main() {
     }
     SharedPreferences.setMockInitialValues(<String, Object>{});
     Directory(dir).createSync(recursive: true);
+    _mark(dir, 'before-fonts');
     await _loadFallback(tester);
     _mark(dir, 'entered');
     tester.view.physicalSize = const Size(390, 844);
@@ -125,12 +126,25 @@ Future<void> _page(
 }
 
 Future<void> _loadFallback(WidgetTester tester) async {
-  final bytes = File(
+  // Widget tests pass --disable-asset-fonts and point fontconfig at a
+  // directory with no Chinese faces, so load one explicitly. The phone
+  // build does not do this: it uses the bundled face plus the system font.
+  final sans = File('assets/fonts/HuntSans-Regular.ttf').readAsBytesSync();
+  final fallback = File(
     '/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf',
   ).readAsBytesSync();
-  final loader = FontLoader('HuntFallback')
-    ..addFont(Future<ByteData>.value(ByteData.sublistView(bytes)));
-  await tester.runAsync(loader.load);
+  final icons = File(
+    'build/unit_test_assets/fonts/MaterialIcons-Regular.otf',
+  ).readAsBytesSync();
+  final sansLoader = FontLoader('HuntSans')
+    ..addFont(Future<ByteData>.value(ByteData.sublistView(sans)));
+  await tester.runAsync(sansLoader.load);
+  final fallbackLoader = FontLoader('HuntFallback')
+    ..addFont(Future<ByteData>.value(ByteData.sublistView(fallback)));
+  await tester.runAsync(fallbackLoader.load);
+  final iconLoader = FontLoader('MaterialIcons')
+    ..addFont(Future<ByteData>.value(ByteData.sublistView(icons)));
+  await tester.runAsync(iconLoader.load);
 }
 
 void _mark(String dir, String step) {
