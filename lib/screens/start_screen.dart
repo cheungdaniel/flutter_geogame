@@ -79,6 +79,10 @@ class StartScreen extends StatelessWidget {
               ],
             ),
           ),
+          TextButton(
+            onPressed: () => Navigator.pushNamed(context, '/organiser'),
+            child: const Text('主辦人員'),
+          ),
         ],
       ),
     );

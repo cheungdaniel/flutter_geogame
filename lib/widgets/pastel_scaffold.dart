@@ -7,11 +7,17 @@ class PastelScaffold extends StatelessWidget {
     required this.body,
     this.title,
     this.actions,
+    this.showBack = false,
+    this.onBack,
   });
 
   final Widget body;
   final String? title;
   final List<Widget>? actions;
+
+  /// Always show a back button, including when this page is the first route.
+  final bool showBack;
+  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +32,14 @@ class PastelScaffold extends StatelessWidget {
                 surfaceTintColor: Colors.transparent,
                 elevation: 0,
                 foregroundColor: HuntStyle.ink,
+                automaticallyImplyLeading: !showBack,
+                leading: showBack
+                    ? IconButton(
+                        tooltip: '返回',
+                        onPressed: onBack ?? () => Navigator.maybePop(context),
+                        icon: const BackButtonIcon(),
+                      )
+                    : null,
                 title: Text(title!, style: HuntStyle.headline),
                 actions: actions,
               ),

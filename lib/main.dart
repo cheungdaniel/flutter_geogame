@@ -1,6 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_geogame/game/tram_line.dart';
 import 'package:flutter_geogame/screens/board_screen.dart';
+import 'package:flutter_geogame/screens/organiser/organiser_gate.dart';
+import 'package:flutter_geogame/screens/organiser/photo_check_screen.dart';
+import 'package:flutter_geogame/screens/organiser/reference_screen.dart';
+import 'package:flutter_geogame/screens/organiser/reset_screen.dart';
+import 'package:flutter_geogame/screens/organiser/scores_screen.dart';
+import 'package:flutter_geogame/screens/organiser/secrets_screen.dart';
+import 'package:flutter_geogame/screens/organiser/team_map_screen.dart';
+import 'package:flutter_geogame/screens/organiser/time_screen.dart';
 import 'package:flutter_geogame/screens/captain_screen.dart';
 import 'package:flutter_geogame/screens/dice_screen.dart';
 import 'package:flutter_geogame/screens/gps_map_screen.dart';
@@ -71,10 +79,24 @@ class _CityHuntAppState extends State<CityHuntApp> {
           colorScheme: ColorScheme.fromSeed(seedColor: HuntStyle.pink),
           scaffoldBackgroundColor: HuntStyle.mist,
           fontFamily: 'HuntSans',
+          fontFamilyFallback: HuntStyle.fontFallback,
         ),
         initialRoute: '/',
         routes: <String, WidgetBuilder>{
           '/': (_) => const StartScreen(),
+          '/organiser': (_) => const OrganiserGuard(child: PhotoCheckScreen()),
+          '/organiser/time': (_) =>
+              const OrganiserGuard(child: OrganiserTimeScreen()),
+          '/organiser/references': (_) =>
+              const OrganiserGuard(child: OrganiserReferenceScreen()),
+          '/organiser/scores': (_) =>
+              const OrganiserGuard(child: OrganiserScoresScreen()),
+          '/organiser/secrets': (_) =>
+              const OrganiserGuard(child: OrganiserSecretsScreen()),
+          '/organiser/map': (_) =>
+              const OrganiserGuard(child: OrganiserMapScreen()),
+          '/organiser/reset': (_) =>
+              const OrganiserGuard(child: OrganiserResetScreen()),
           '/register': (_) => const RegisterScreen(),
           '/team': (_) => const TeamDrawScreen(),
           '/captain': (_) => const CaptainScreen(),

@@ -15,3 +15,13 @@ const double kMinUsableAccuracyMeters = 35;
 
 /// How often the web and mobile clients ask for a fresh fix.
 const Duration kLocationPollInterval = Duration(seconds: 2);
+
+/// Planned rundown on the event day.
+const String kEventStartClock = '12:00';
+const String kLeaderboardClock = '12:45';
+const String kCentreReturnClock = '16:30';
+
+/// Organiser backstage code. Not shown in the participant UI.
+const String kOrganiserCode = '1645';
+
+bool organiserCodeOk(String input) => input.trim() == kOrganiserCode;

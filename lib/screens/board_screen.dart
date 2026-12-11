@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_geogame/game/event_state.dart';
 import 'package:flutter_geogame/game/tram_line.dart';
 import 'package:flutter_geogame/state/play_scope.dart';
 import 'package:flutter_geogame/theme/hunt_style.dart';
@@ -26,7 +27,7 @@ class BoardScreen extends StatelessWidget {
               onPressed: () => play.setTester(board: true),
             ),
           ] else ...<Widget>[
-            const Text('其他隊係示例分數，唔係電話傳過嚟。', style: HuntStyle.caption),
+            const Text(kDeviceOnlyNote, style: HuntStyle.caption),
             const SizedBox(height: 8),
             for (var i = 0; i < play.boardRows().length; i++)
               SoftCard(
@@ -36,7 +37,7 @@ class BoardScreen extends StatelessWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        '第${_zh(play.boardRows()[i].team)}隊${play.boardRows()[i].team == play.session.teamNumber ? '（你）' : ''}${play.boardRows()[i].example ? ' · 示例' : ''}',
+                        '第${_zh(play.boardRows()[i].team)}隊${play.boardRows()[i].team == play.session.teamNumber ? '（你）' : ''}',
                         style: HuntStyle.body,
                       ),
                     ),
@@ -79,8 +80,12 @@ class _PresentScreenState extends State<PresentScreen> {
       body: ListView(
         padding: HuntStyle.pagePadding,
         children: <Widget>[
-          const Text('16:30 回到中心。PR 負責，全隊一齊上台。未到時間都可以先試交。',
-              style: HuntStyle.body),
+          Text(
+            play.event.centreReturned
+                ? '主辦已標記 16:30 返回中心。PR 負責，全隊一齊上台。'
+                : '16:30 回到中心。PR 負責，全隊一齊上台。未到時間都可以先試交。',
+            style: HuntStyle.body,
+          ),
           const SizedBox(height: 8),
           for (final theme in _all)
             SoftCard(
@@ -137,6 +142,13 @@ class FinalScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final play = PlayScope.of(context);
     final rows = play.boardRows();
+    final team = play.session.teamNumber;
+    final presentation = team == null
+        ? play.session.presentationScore
+        : play.event.team(team).presentationPoints ??
+            play.session.presentationScore;
+    final manual = team == null ? 0 : play.event.team(team).manualDelta;
+    final total = team == null ? play.session.totalScore : play.teamTotal(team);
     return PastelScaffold(
       title: '最終成績',
       body: ListView(
@@ -147,11 +159,12 @@ class FinalScreen extends StatelessWidget {
           const SizedBox(height: 8),
           SoftCard(
             child: Text(
-              '任務分數 ${play.session.missionScore}\n小組匯報 ${play.session.presentationScore}\n總分 ${play.session.totalScore}',
+              '任務分數 ${play.session.missionScore}\n小組匯報 $presentation\n人手調整 $manual\n總分 $total',
               style: HuntStyle.headline,
             ),
           ),
-          const Text('小組勝利 = 總分最高嗰隊。其他隊係示例。', style: HuntStyle.caption),
+          const Text('小組勝利 = 總分最高嗰隊。$kDeviceOnlyNote',
+              style: HuntStyle.caption),
           for (var i = 0; i < rows.length; i++)
             SoftCard(
               child: Text(
