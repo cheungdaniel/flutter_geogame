@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:flutter_geogame/game/event_state.dart';
 import 'package:flutter_geogame/game/tram_line.dart';
 import 'package:flutter_geogame/state/play_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -79,13 +80,21 @@ void main() {
     await play.setProfile('陳小明', '香港中學');
     await play.joinTeam(5);
     await play.setRole('photo');
-    await play.addGroupPhoto(5, Uint8List(0));
+    await play.addGroupPhoto(5, Uint8List.fromList(const <int>[9, 9, 9]));
+    expect(play.session.work(5).groupPhoto, isFalse);
+    expect(play.event.team(5).station(5).status, PhotoCheck.pending);
+    await play.judgePhoto(team: 5, order: 5, correct: false);
+    expect(play.session.work(5).groupPhoto, isFalse);
+    await play.addGroupPhoto(5, Uint8List.fromList(const <int>[1, 2, 3]));
+    expect(play.event.team(5).station(5).status, PhotoCheck.pending);
+    await play.judgePhoto(team: 5, order: 5, correct: true);
     expect(play.session.work(5).groupPhoto, isTrue);
     expect(play.session.work(5).raised, isFalse);
     await play.addMissionPhoto(5, Uint8List(0));
     await play.completeStop(5);
     await play.completeStop(6);
-    await play.addGroupPhoto(8, Uint8List(0));
+    await play.addGroupPhoto(8, Uint8List.fromList(const <int>[4, 5, 6]));
+    await play.judgePhoto(team: 5, order: 8, correct: true);
     expect(play.session.secretReleased, isTrue);
     expect(play.session.work(8).raised, isTrue);
     expect(play.session.missionScore, 5);

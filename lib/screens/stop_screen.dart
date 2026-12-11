@@ -1,12 +1,14 @@
 import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_geogame/game/event_state.dart';
 import 'package:flutter_geogame/game/tram_line.dart';
 import 'package:flutter_geogame/state/play_scope.dart';
 import 'package:flutter_geogame/theme/hunt_style.dart';
 import 'package:flutter_geogame/widgets/hunt_buttons.dart';
 import 'package:flutter_geogame/widgets/pastel_scaffold.dart';
 import 'package:flutter_geogame/widgets/phone_bits.dart';
+import 'package:flutter_geogame/widgets/photo_view.dart';
 import 'package:image_picker/image_picker.dart';
 
 class StopScreen extends StatefulWidget {
@@ -73,9 +75,13 @@ class _StopScreenState extends State<StopScreen> {
     final work = play.session.work(stop.order);
     final raised = work.raised;
     final open = work.groupPhoto;
+    final status = play.photoStatus(stop.order);
+    final accepting = play.huntActionsOpen;
+    final organiserBytes = play.event.organiserPhotos[stop.order];
     final groupBytes = play.photos.get('group-${stop.order}');
     return PastelScaffold(
       title: stop.name,
+      showBack: true,
       body: ListView(
         padding: HuntStyle.pagePadding,
         children: <Widget>[
@@ -84,28 +90,39 @@ class _StopScreenState extends State<StopScreen> {
           Text(stop.blurb, style: HuntStyle.body),
           const Text('任務文案係草稿，未定稿。', style: HuntStyle.caption),
           const SizedBox(height: 8),
+          if (!accepting)
+            LockBox(
+              title: play.event.paused ? '活動暫停' : '主辦未開始活動',
+              body: play.event.paused ? '暫停期間唔可以交相或者完成呢一站。' : '主辦開始之後先可以交全隊相。',
+            ),
           if (play.session.testerArrive)
             const SoftCard(child: Text('測試：已模擬到達呢一站。', style: HuntStyle.body)),
-          const SoftCard(
-            child: Text('主辦相片（待放入）\n正式活動會放入現場相。而家影全隊相就解鎖，未做影像比對。',
-                style: HuntStyle.body),
+          const Text('主辦相', style: HuntStyle.caption),
+          const SizedBox(height: 4),
+          HuntPhoto(
+            bytes: organiserBytes,
+            emptyLabel: '主辦未放呢一站嘅相',
           ),
-          if (groupBytes != null)
-            ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: Image.memory(groupBytes,
-                  height: 160, width: double.infinity, fit: BoxFit.cover),
-            ),
+          if (decodableImage(groupBytes)) ...<Widget>[
+            const SizedBox(height: 8),
+            const Text('你交咗嘅全隊相', style: HuntStyle.caption),
+            const SizedBox(height: 4),
+            HuntPhoto(bytes: groupBytes),
+          ],
           if (!open) ...<Widget>[
             const SizedBox(height: 8),
-            const LockBox(title: '任務未出現', body: '影全隊相，對齊主辦嗰幅，先會出任務。'),
+            LockBox(title: _lockTitle(status), body: _lockBody(status)),
             HuntPrimaryButton(
-                label: '影全隊相',
-                onPressed: () => _group(play, ImageSource.camera)),
+              label: status == PhotoCheck.rejected ? '再影全隊相' : '影全隊相',
+              onPressed:
+                  accepting ? () => _group(play, ImageSource.camera) : null,
+            ),
             const SizedBox(height: 8),
             HuntSecondaryButton(
-                label: '相簿揀相',
-                onPressed: () => _group(play, ImageSource.gallery)),
+              label: '相簿揀相',
+              onPressed:
+                  accepting ? () => _group(play, ImageSource.gallery) : null,
+            ),
           ] else ...<Widget>[
             const SoftCard(child: Text('✓ 全隊相完成', style: HuntStyle.headline)),
             _mission(
@@ -181,20 +198,9 @@ class _StopScreenState extends State<StopScreen> {
                 onChanged: (value) => play.setFinance(stop.order, value),
               ),
             ),
-            if (stop.secretCandidate && play.session.secretReleased)
-              SoftCard(
-                child: Row(
-                  children: <Widget>[
-                    const Expanded(
-                        child: Text('示例：另一隊都喺呢個秘密地點影相，分數對消',
-                            style: HuntStyle.caption)),
-                    Switch(
-                      value: work.cancelled,
-                      onChanged: (value) =>
-                          play.setCancelled(stop.order, value),
-                    ),
-                  ],
-                ),
+            if (work.cancelled)
+              const SoftCard(
+                child: Text('兩隊都喺呢個秘密地點影相，呢一站分數對消。', style: HuntStyle.body),
               ),
             if (_message != null) Text(_message!, style: HuntStyle.caption),
             Text(
@@ -205,7 +211,7 @@ class _StopScreenState extends State<StopScreen> {
             const SizedBox(height: 8),
             HuntPrimaryButton(
               label: '完成',
-              onPressed: work.score.hasAnyMission
+              onPressed: accepting && work.score.hasAnyMission
                   ? () => _finish(play, stop.order)
                   : null,
             ),
@@ -263,6 +269,32 @@ class _StopScreenState extends State<StopScreen> {
       return;
     }
     await play.addMissionPhoto(widget.order, bytes);
+  }
+
+  String _lockTitle(PhotoCheck status) {
+    switch (status) {
+      case PhotoCheck.pending:
+        return '等主辦核對';
+      case PhotoCheck.rejected:
+        return '呢張相唔正確';
+      case PhotoCheck.correct:
+        return '任務已解鎖';
+      case PhotoCheck.none:
+        return '任務未出現';
+    }
+  }
+
+  String _lockBody(PhotoCheck status) {
+    switch (status) {
+      case PhotoCheck.pending:
+        return '全隊相已交。主辦核對正確之後，呢一站嘅任務先會出現。';
+      case PhotoCheck.rejected:
+        return '主辦話呢張相唔啱，請再影一張全隊相。任務仍然鎖住。';
+      case PhotoCheck.correct:
+        return '任務已解鎖。';
+      case PhotoCheck.none:
+        return '影全隊相，對齊主辦嗰幅。主辦核對正確先會出任務。';
+    }
   }
 
   Future<void> _finish(dynamic play, int order) async {

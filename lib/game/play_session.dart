@@ -179,5 +179,7 @@ class PhotoBin {
 
   Uint8List? get(String key) => bytes[key];
 
+  void remove(String key) => bytes.remove(key);
+
   void clear() => bytes.clear();
 }

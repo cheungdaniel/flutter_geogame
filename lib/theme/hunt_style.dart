@@ -39,6 +39,10 @@ class HuntStyle {
     colors: <Color>[Color(0xFFF58FB8), Color(0xFF9A8CF0), Color(0xFF7FB2F5)],
   );
 
+  /// Bundled Droid Sans Fallback. HuntSans no longer maps CJK outlines,
+  /// because several of those outlines painted as empty boxes.
+  static const List<String> fontFallback = <String>['HuntFallback'];
+
   static const TextStyle title = TextStyle(
     fontSize: 32,
     height: 1.15,
